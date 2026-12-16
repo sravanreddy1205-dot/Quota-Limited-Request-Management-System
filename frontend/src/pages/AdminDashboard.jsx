@@ -33,6 +33,15 @@ export default function AdminDashboard() {
     }
   };
 
+  // Discard the unsaved limit so the input shows the stored value again
+  const cancel = (id) => {
+    setMsg(null);
+    setEdits((e) => {
+      const { [id]: _removed, ...rest } = e;
+      return rest;
+    });
+  };
+
   return (
     <>
       {msg && <div className={`alert ${msg.type}`}>{msg.text}</div>}
@@ -76,6 +85,13 @@ export default function AdminDashboard() {
                     <td className="actions">
                       <button className="btn small" onClick={() => save(u)}>Save</button>
                       <button className="btn ghost small" onClick={() => save(u, true)}>Save + reset used</button>
+                      <button
+                        className="btn ghost small"
+                        onClick={() => cancel(u._id)}
+                        disabled={edits[u._id] === undefined}
+                      >
+                        Cancel
+                      </button>
                     </td>
                   </tr>
                 ))}
