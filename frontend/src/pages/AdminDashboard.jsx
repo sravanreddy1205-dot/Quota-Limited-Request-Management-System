@@ -33,13 +33,16 @@ export default function AdminDashboard() {
     }
   };
 
-  // Discard the unsaved limit so the input shows the stored value again
-  const cancel = (id) => {
+  const cancelRequest = async (r) => {
+    if (!window.confirm(`Cancel the request "${r.title}"?`)) return;
     setMsg(null);
-    setEdits((e) => {
-      const { [id]: _removed, ...rest } = e;
-      return rest;
-    });
+    try {
+      await api(`/admin/requests/${r._id}/cancel`, { method: 'PUT' });
+      setMsg({ type: 'success', text: 'Request cancelled and quota returned' });
+      await load();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
   };
 
   return (
@@ -85,13 +88,6 @@ export default function AdminDashboard() {
                     <td className="actions">
                       <button className="btn small" onClick={() => save(u)}>Save</button>
                       <button className="btn ghost small" onClick={() => save(u, true)}>Save + reset used</button>
-                      <button
-                        className="btn ghost small"
-                        onClick={() => cancel(u._id)}
-                        disabled={edits[u._id] === undefined}
-                      >
-                        Cancel
-                      </button>
                     </td>
                   </tr>
                 ))}
@@ -129,7 +125,7 @@ export default function AdminDashboard() {
             ) : (
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>User</th><th>Title</th><th>Status</th><th>Date</th></tr></thead>
+                  <thead><tr><th>User</th><th>Title</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
                   <tbody>
                     {report.recent.map((r) => (
                       <tr key={r._id}>
@@ -137,6 +133,11 @@ export default function AdminDashboard() {
                         <td>{r.title}</td>
                         <td><span className={`badge ${r.status === 'ACCEPTED' ? 'ok' : 'bad'}`}>{r.status}</span></td>
                         <td>{new Date(r.createdAt).toLocaleString()}</td>
+                        <td>
+                          {r.status === 'ACCEPTED' && (
+                            <button className="btn ghost small" onClick={() => cancelRequest(r)}>Cancel</button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -149,3 +150,6 @@ export default function AdminDashboard() {
     </>
   );
 }
+
+          
+            
